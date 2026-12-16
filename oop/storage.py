@@ -1,5 +1,6 @@
 import json
 import sqlite3
+import threading
 from abc import ABC, abstractmethod
 
 # notes=[]
@@ -80,9 +81,13 @@ class SqliteStorage(NoteStorage):
         return [{"title": r["title"], "content": r["content"],"studied": bool(r["studied"])}
                  for r in rows]
 
+
+
     def close(self):
 
         self.conn.close()
+
+
 
 
 storage = SqliteStorage("test_notes.db")
@@ -101,8 +106,18 @@ def roundtrip(storage):
     storage.save([{"title": "A", "content": "x", "studied": True}])
     return storage.load()
 
+
 print(roundtrip(JsonStorage("t.json")))
 print(roundtrip(SqliteStorage("t.db")))
 
 
-# storage.close()
+
+def check():
+    try:
+        print("thread:", storage.load())
+    except Exception as e:
+        print("thread error:", type(e).__name__)
+
+t = threading.Thread(target=check)
+t.start()
+t.join()
